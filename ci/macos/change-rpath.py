@@ -76,26 +76,29 @@ class _CopyDependencies:
 
         libs = otool_list(f)
         for lib in libs:
-            lib = resolve_dylib_path(lib, src if src else f)
+            lib_resolved = resolve_dylib_path(lib, src if src else f)
 
-            if not self._is_included(lib):
+            if not self._is_included(lib_resolved):
                 continue
 
-            if self.args.verbose >= 1:
-                sys.stderr.write(f'{f}: Copying {lib}\n')
+            if lib_resolved.startswith('@'):
+                sys.stderr.write(f'Warning: {f}: Cannot resolve path "{lib}"\n')
 
-            base = os.path.basename(lib)
+            if self.args.verbose >= 1:
+                sys.stderr.write(f'{f}: Copying {lib_resolved}\n')
+
+            base = os.path.basename(lib_resolved)
             dest = libdir + base
 
             if not os.path.exists(dest):
-                shutil.copy(lib, dest, follow_symlinks=True)
+                shutil.copy(lib_resolved, dest, follow_symlinks=True)
                 int_set_id(dest, f'@loader_path/{base}')
-                self.copy_dependencies(dest, lib)
+                self.copy_dependencies(dest, lib_resolved)
 
                 if self.args.license_dir:
                     lic_dest_prefix = self.args.license_dir + '/' + base + '-'
                     re_licfile = re.compile(r'(COPYING|LICENSE)(\.md|\.txt)?$')
-                    cand_dir = os.path.dirname(lib) + '/..'
+                    cand_dir = os.path.dirname(lib_resolved) + '/..'
                     for licfile in os.listdir(cand_dir):
                         if re_licfile.match(licfile):
                             os.makedirs(self.args.license_dir, exist_ok=True)
