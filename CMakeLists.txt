@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.12)
 
-project(text-pthread VERSION 2.1.0
+project(text-pthread VERSION 3.0.0
 	LANGUAGES C
 )
 
