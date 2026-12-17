@@ -37,7 +37,7 @@ static const char *tp_get_name(void *unused)
 {
 	UNUSED_PARAMETER(unused);
 
-	return obs_module_text("Text Pthread");
+	return obs_module_text("TP.Name");
 }
 
 static void tp_update(void *data, obs_data_t *settings);
@@ -262,15 +262,15 @@ static obs_properties_t *tp_get_properties(void *unused)
 	obs_properties_add_font(props, "font", obs_module_text("Font"));
 
 	obs_properties_add_text(props, "text", obs_module_text("Text"), OBS_TEXT_MULTILINE);
-	obs_properties_add_bool(props, "from_file", obs_module_text("Read text from a file"));
-	obs_properties_add_path(props, "text_file", obs_module_text("Text file"), OBS_PATH_FILE, NULL, NULL);
-	obs_properties_add_bool(props, "markup", obs_module_text("Pango mark-up"));
+	obs_properties_add_bool(props, "from_file", obs_module_text("FromFile"));
+	obs_properties_add_path(props, "text_file", obs_module_text("TextFile"), OBS_PATH_FILE, NULL, NULL);
+	obs_properties_add_bool(props, "markup", obs_module_text("Markup"));
 
 	tp_data_add_color(props, "color", obs_module_text("Color"));
 
 	obs_properties_add_int(props, "width", obs_module_text("Width"), 1, 16384, 1);
 	obs_properties_add_int(props, "height", obs_module_text("Height"), 1, 16384, 1);
-	obs_properties_add_bool(props, "shrink_size", obs_module_text("Automatically shrink size"));
+	obs_properties_add_bool(props, "shrink_size", obs_module_text("ShrinkSize"));
 
 	prop = obs_properties_add_list(props, "align", obs_module_text("Alignment"), OBS_COMBO_TYPE_LIST,
 				       OBS_COMBO_FORMAT_INT);
@@ -281,9 +281,9 @@ static obs_properties_t *tp_get_properties(void *unused)
 	obs_property_list_add_int(prop, obs_module_text("Alignment.Center.Justify"), ALIGN_CENTER | ALIGN_JUSTIFY);
 	obs_property_list_add_int(prop, obs_module_text("Alignment.Right.Justify"), ALIGN_RIGHT | ALIGN_JUSTIFY);
 
-	obs_properties_add_bool(props, "auto_dir", obs_module_text("Calculate the bidirectonal base direction"));
+	obs_properties_add_bool(props, "auto_dir", obs_module_text("AutoDir"));
 
-	prop = obs_properties_add_list(props, "wrapmode", obs_module_text("Wrap text"), OBS_COMBO_TYPE_LIST,
+	prop = obs_properties_add_list(props, "wrapmode", obs_module_text("Wrapmode"), OBS_COMBO_TYPE_LIST,
 				       OBS_COMBO_FORMAT_INT);
 	obs_property_list_add_int(prop, obs_module_text("Wrapmode.Word"), PANGO_WRAP_WORD);
 	obs_property_list_add_int(prop, obs_module_text("Wrapmode.Char"), PANGO_WRAP_CHAR);
@@ -298,50 +298,50 @@ static obs_properties_t *tp_get_properties(void *unused)
 	obs_property_list_add_int(prop, obs_module_text("Ellipsize.Middle"), PANGO_ELLIPSIZE_MIDDLE);
 	obs_property_list_add_int(prop, obs_module_text("Ellipsize.End"), PANGO_ELLIPSIZE_END);
 
-	obs_properties_add_int(props, "spacing", obs_module_text("Line spacing"), -65536, +65536, 1);
+	obs_properties_add_int(props, "spacing", obs_module_text("Spacing"), -65536, +65536, 1);
 
 	// TODO: vertical
 
 	prop = obs_properties_add_bool(props, "outline", obs_module_text("Outline"));
 	obs_property_set_modified_callback(prop, tp_prop_outline_changed);
-	tp_data_add_color(props, "outline_color", obs_module_text("Outline color"));
-	obs_properties_add_int(props, "outline_width", obs_module_text("Outline width"), 0, 65536, 1);
-	obs_properties_add_int(props, "outline_blur", obs_module_text("Outline blur"), 0, 65536, 1);
-	obs_properties_add_bool(props, "outline_blur_gaussian", obs_module_text("Outline blur with gaussian function"));
-	prop = obs_properties_add_list(props, "outline_shape", obs_module_text("Outline shape"), OBS_COMBO_TYPE_LIST,
+	tp_data_add_color(props, "outline_color", obs_module_text("Outline.Color"));
+	obs_properties_add_int(props, "outline_width", obs_module_text("Outline.Width"), 0, 65536, 1);
+	obs_properties_add_int(props, "outline_blur", obs_module_text("Outline.Blur"), 0, 65536, 1);
+	obs_properties_add_bool(props, "outline_blur_gaussian", obs_module_text("Outline.Blur.Gaussian"));
+	prop = obs_properties_add_list(props, "outline_shape", obs_module_text("OutlineShape"), OBS_COMBO_TYPE_LIST,
 				       OBS_COMBO_FORMAT_INT);
-	obs_property_list_add_int(prop, obs_module_text("Outline.Round"), OUTLINE_ROUND);
-	obs_property_list_add_int(prop, obs_module_text("Outline.Bevel"), OUTLINE_BEVEL);
-	obs_property_list_add_int(prop, obs_module_text("Outline.Rectangle"), OUTLINE_RECT);
-	obs_property_list_add_int(prop, obs_module_text("Outline.Sharp"), OUTLINE_SHARP);
+	obs_property_list_add_int(prop, obs_module_text("OutlineShape.Round"), OUTLINE_ROUND);
+	obs_property_list_add_int(prop, obs_module_text("OutlineShape.Bevel"), OUTLINE_BEVEL);
+	obs_property_list_add_int(prop, obs_module_text("OutlineShape.Rectangle"), OUTLINE_RECT);
+	obs_property_list_add_int(prop, obs_module_text("OutlineShape.Sharp"), OUTLINE_SHARP);
 
 	prop = obs_properties_add_bool(props, "shadow", obs_module_text("Shadow"));
 	obs_property_set_modified_callback(prop, tp_prop_shadow_changed);
-	tp_data_add_color(props, "shadow_color", obs_module_text("Shadow color"));
-	obs_properties_add_int(props, "shadow_x", obs_module_text("Shadow offset x"), -65536, 65536, 1);
-	obs_properties_add_int(props, "shadow_y", obs_module_text("Shadow offset y"), -65536, 65536, 1);
+	tp_data_add_color(props, "shadow_color", obs_module_text("Shadow.Color"));
+	obs_properties_add_int(props, "shadow_x", obs_module_text("Shadow.X"), -65536, 65536, 1);
+	obs_properties_add_int(props, "shadow_y", obs_module_text("Shadow.Y"), -65536, 65536, 1);
 
-	prop = obs_properties_add_list(props, "align_transition.h", obs_module_text("Transition alignment"),
+	prop = obs_properties_add_list(props, "align_transition.h", obs_module_text("Transition.Alignment.H"),
 				       OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_list_add_int(prop, obs_module_text("Alignment.Left"), ALIGN_LEFT);
 	obs_property_list_add_int(prop, obs_module_text("Alignment.Center"), ALIGN_CENTER);
 	obs_property_list_add_int(prop, obs_module_text("Alignment.Right"), ALIGN_RIGHT);
 
-	prop = obs_properties_add_list(props, "align_transition.v", obs_module_text("Transition alignment"),
+	prop = obs_properties_add_list(props, "align_transition.v", obs_module_text("Transition.Alignment.V"),
 				       OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_list_add_int(prop, obs_module_text("Alignment.Top"), ALIGN_TOP);
-	obs_property_list_add_int(prop, obs_module_text("Alignment.Center"), ALIGN_VCENTER);
+	obs_property_list_add_int(prop, obs_module_text("Alignment.VCenter"), ALIGN_VCENTER);
 	obs_property_list_add_int(prop, obs_module_text("Alignment.Bottom"), ALIGN_BOTTOM);
 
-	obs_properties_add_int(props, "fadein_ms", obs_module_text("Fadein time [ms]"), 0, 4294, 100);
-	obs_properties_add_int(props, "fadeout_ms", obs_module_text("Fadeout time [ms]"), 0, 4294, 100);
-	obs_properties_add_int(props, "crossfade_ms", obs_module_text("Crossfade time [ms]"), 0, 4294, 100);
+	obs_properties_add_int(props, "fadein_ms", obs_module_text("FadeIn.ms"), 0, 4294, 100);
+	obs_properties_add_int(props, "fadeout_ms", obs_module_text("FadeOut.ms"), 0, 4294, 100);
+	obs_properties_add_int(props, "crossfade_ms", obs_module_text("CrossFade.ms"), 0, 4294, 100);
 
-	obs_properties_add_int(props, "slide_pxps", obs_module_text("Slide [px/s] (0 to disable)"), 0, 65500, 50);
+	obs_properties_add_int(props, "slide_pxps", obs_module_text("Slide.Speed.pxps"), 0, 65500, 50);
 
 #ifdef PNG_FOUND
-	obs_properties_add_bool(props, "save_file", obs_module_text("Save as PNG"));
-	obs_properties_add_path(props, "save_file_dir", obs_module_text("Directory to save"), OBS_PATH_DIRECTORY, NULL,
+	obs_properties_add_bool(props, "save_file", obs_module_text("SaveFile"));
+	obs_properties_add_path(props, "save_file_dir", obs_module_text("SaveFile.Dir"), OBS_PATH_DIRECTORY, NULL,
 				NULL);
 #endif // PNG_FOUND
 
