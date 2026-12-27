@@ -138,9 +138,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install pango
+      - name: Install pango (Homebrew)
+        if: ${{ matrix.arch == 'arm64' }}
         run: |
           brew bundle --file ci/macos/pango.Brewfile
+
+      - name: Install MacPorts
+        if: ${{ matrix.arch == 'x86_64' }}
+        uses: GiovanniBussi/macports-ci@v1
+
+      - name: Install pango (MacPorts)
+        if: ${{ matrix.arch == 'x86_64' }}
+        run: |
+          sudo port -N install pango cairo libpng pkgconfig
 
       - name: Download obs-studio development environment
         id: obsdeps
@@ -158,6 +168,9 @@ jobs:
           PKG_SUFFIX=-${GIT_TAG}-obs${{ matrix.obs }}-macos-${{ matrix.arch }}
           if test "$arch" = 'arm64'; then
             export PKG_CONFIG_PATH="/opt/homebrew/lib/pkgconfig:$PKG_CONFIG_PATH"
+          elif test "$arch" = 'x86_64'; then
+            export PKG_CONFIG_PATH="/opt/local/lib/pkgconfig:/opt/local/share/pkgconfig"
+            PATH="$PATH:/opt/local/bin"
           fi
           set -e
           cmake -S . -B build -G Ninja \
